@@ -85,20 +85,15 @@ its hardware characteristcs.
 
 	* port or ports: same as above.
 
-	* coresight-name: unique descriptive name of the component.
-
-* Additional required property for coresight-tgu devices:
-	* tgu-steps: must be present. Indicates number of steps supported
-	  by the TGU.
-	* tgu-conditions: must be present. Indicates the number of conditions
-	  supported by the TGU.
-	* tgu-regs: must be present. Indicates the number of regs supported
-	  by the TGU.
-	* tgu-timer-counters: must be present. Indicates the number of timers and
-	  counters available in the TGU to do a comparision.
-
 * Optional properties for all components:
-	* reg-names: names corresponding to each reg property value.
+
+	* arm,coresight-loses-context-with-cpu : boolean. Indicates that the
+	  hardware will lose register context on CPU power down (e.g. CPUIdle).
+	  An example of where this may be needed are systems which contain a
+	  coresight component and CPU in the same power domain. When the CPU
+	  powers down the coresight component also powers down and loses its
+	  context. This property is currently only used for the ETM 4.x driver.
+
 * Optional properties for ETM/PTMs:
 
 	* arm,cp14: must be present if the system accesses ETM/PTM management
@@ -113,90 +108,11 @@ its hardware characteristcs.
 * Optional property for TMC:
 
 	* arm,buffer-size: size of contiguous buffer space for TMC ETR
-	 (embedded trace router)
-	* arm,default-sink: represents the default compile time CoreSight sink
+	  (embedded trace router). This property is obsolete. The buffer size
+	  can be configured dynamically via buffer_size property in sysfs.
 
-	* coresight-ctis: represents flush and reset CTIs for TMC buffer
-
-	* qcom,force-reg-dump: enables TMC reg dump support
-
-	* arm,sg-enable : indicates whether scatter gather feature is enabled
-	  by default for TMC ETR configuration.
-
-	* qcom,qdss-ipa-support : indicates whether qdss to ipa bam connection
-	  need to support.
-
-* Required property for TPDAs:
-
-	* qcom,tpda-atid: must be present. Specifies the ATID for TPDA.
-
-* Optional properties for TPDAs:
-
-	* qcom,bc-elem-size: specifies the BC element size supported by each
-	  monitor connected to the aggregator on each port. Should be specified
-	  in pairs (port, bc element size).
-
-	* qcom,tc-elem-size: specifies the TC element size supported by each
-	  monitor connected to the aggregator on each port. Should be specified
-	  in pairs (port, tc element size).
-
-	* qcom,dsb-elem-size: specifies the DSB element size supported by each
-	  monitor connected to the aggregator on each port. Should be specified
-	  in pairs (port, dsb element size).
-
-	* qcom,cmb-elem-size: specifies the CMB element size supported by each
-	  monitor connected to the aggregator on each port. Should be specified
-	  in pairs (port, cmb element size).
-
-* Optional properties for TPDM:
-
-	* qcom,clk-enable: specifies whether additional clock bit needs to be
-	  set for M4M TPDM.
-
-	* qcom,msr-fix-req: boolean, indicating if MSRs need to be programmed
-	  after enabling the subunit.
-
-	* qcom,tpdm-clks: List of additional clocks required.
-
-	* qcom,tpdm-regs: List of regulators required.
-
-	* qcom,hw-enable-check: Check if the tpdm need to be probed as some tpdms
-	  are not enabled in secure device.
-
-* Required property for Remote ETMs:
-
-	* qcom,inst-id: must be present. QMI instance id for remote ETMs.
-
-* Optional properties for funnels:
-
-	* qcom,duplicate-funnel: boolean, indicates its a duplicate of an
-	  existing funnel. Funnel devices are now capable of supporting
-	  multiple-input and multiple-output configuration with in built
-	  hardware filtering for TPDM devices. Each set of input-output
-	  combination is treated as independent funnel device.
-	  funnel-base-dummy and funnel-base-real reg-names must be specified
-	  when this property is enabled.
-
-	* reg-names: funnel-base-dummy: dummy register space used by a
-	  duplicate funnel. Should be a valid register address space that
-	  no other device is using.
-
-	* reg-names: funnel-base-real: actual register space for the
-	  duplicate funnel.
-
-* Optional properties for CSRs:
-
-	* qcom,usb-bam-support: boolean, indicates CSR has the ability to operate on
-	  usb bam, include enable,disable and flush.
-
-	* qcom,hwctrl-set-support: boolean, indicates CSR has the ability to operate on
-	  to "HWCTRL" register.
-
-	* qcom,set-byte-cntr-support:boolean, indicates CSR has the ability to operate on
-	  to "BYTECNT" register.
-
-	* qcom,timestamp-support:boolean, indicates CSR support sys interface to read
-	  timestamp value.
+	* arm,scatter-gather: boolean. Indicates that the TMC-ETR can safely
+	  use the SG mode on this system.
 
 Example:
 
