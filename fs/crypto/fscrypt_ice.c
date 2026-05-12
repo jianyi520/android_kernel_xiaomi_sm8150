@@ -170,7 +170,7 @@ EXPORT_SYMBOL(fscrypt_set_ice_skip);
  * Basic assumption is, if inline_encryption is set, single bio has to
  * guarantee consecutive LBAs as well as ino|pg->index.
  */
-bool fscrypt_mergeable_bio(struct bio *bio, u64 dun, bool bio_encrypted,
+bool fscrypt_pfk_mergeable_bio(struct bio *bio, u64 dun, bool bio_encrypted,
 						int bi_crypt_skip)
 {
 	if (!bio)
@@ -187,4 +187,4 @@ bool fscrypt_mergeable_bio(struct bio *bio, u64 dun, bool bio_encrypted,
 	/* ICE allows only consecutive iv_key stream. */
 	return bio_end_dun(bio) == dun;
 }
-EXPORT_SYMBOL(fscrypt_mergeable_bio);
+EXPORT_SYMBOL(fscrypt_pfk_mergeable_bio);

@@ -19,8 +19,8 @@
 #include <linux/sched/sysctl.h>
 void walt_update_task_ravg(struct task_struct *p, struct rq *rq, int event,
 		u64 wallclock, u64 irqtime);
-void walt_inc_cumulative_runnable_avg(struct rq *rq, struct task_struct *p);
-void walt_dec_cumulative_runnable_avg(struct rq *rq, struct task_struct *p);
+static inline void walt_inc_cumulative_runnable_avg(struct rq *rq, struct task_struct *p);
+static inline void walt_dec_cumulative_runnable_avg(struct rq *rq, struct task_struct *p);
 void walt_fixup_cumulative_runnable_avg(struct rq *rq, struct task_struct *p,
 					u64 new_task_load);
 

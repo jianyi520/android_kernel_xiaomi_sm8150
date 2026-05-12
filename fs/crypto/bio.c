@@ -33,22 +33,13 @@ void fscrypt_decrypt_bio(struct bio *bio)
 
 	bio_for_each_segment_all(bv, bio, i) {
 		struct page *page = bv->bv_page;
-		if (fscrypt_using_hardware_encryption(page->mapping->host)) {
-			SetPageUptodate(page);
-		} else {
-			int ret = fscrypt_decrypt_page(page->mapping->host,
-				page, PAGE_SIZE, 0, page->index);
-			if (ret) {
-				WARN_ON_ONCE(1);
-				SetPageError(page);
-			} else if (done) {
-				SetPageUptodate(page);
-			}
-		}
-		if (done)
-			unlock_page(page);
-		int ret = fscrypt_decrypt_pagecache_blocks(page, bv->bv_len,
-							   bv->bv_offset);
+		int ret;
+
+		if (fscrypt_using_hardware_encryption(page->mapping->host))
+			continue;
+
+		ret = fscrypt_decrypt_pagecache_blocks(page, bv->bv_len,
+						       bv->bv_offset);
 		if (ret)
 			SetPageError(page);
 	}

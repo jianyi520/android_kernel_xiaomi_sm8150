@@ -52,7 +52,7 @@ struct fscrypt_mode fscrypt_modes[] = {
 static DEFINE_MUTEX(fscrypt_mode_key_setup_mutex);
 
 static struct fscrypt_mode *
-select_encryption_mode(const union fscrypt_policy *policy,
+select_encryption_mode(const union fscrypt_policy_u *policy,
 		       const struct inode *inode)
 {
 	if (S_ISREG(inode->i_mode))

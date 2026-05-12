@@ -54,11 +54,15 @@ struct fscrypt_policy_v1 {
 #define FSCRYPT_KEY_DESC_PREFIX		"fscrypt:"
 #define FSCRYPT_KEY_DESC_PREFIX_SIZE	8
 #define FSCRYPT_MAX_KEY_SIZE		64
+
+#ifndef _UAPI_STRUCT_FSCRYPT_KEY
+#define _UAPI_STRUCT_FSCRYPT_KEY
 struct fscrypt_key {
 	__u32 mode;
 	__u8 raw[FSCRYPT_MAX_KEY_SIZE];
 	__u32 size;
 };
+#endif
 
 /*
  * New policy version with HKDF and key verification (recommended).

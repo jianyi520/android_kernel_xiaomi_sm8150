@@ -56,11 +56,11 @@ static struct irq_work walt_migration_irq_work;
 
 u64 sched_ktime_clock(void)
 {
-<<<<<<< HEAD
 	if (unlikely(sched_ktime_suspended))
-=======
-	return p->ravg.demand;
+		return ktime_to_ns(ktime_last);
+	return ktime_get_ns();
 }
+
 
 static inline void fixup_cum_window_demand(struct rq *rq, s64 delta)
 {
@@ -119,7 +119,6 @@ walt_fixup_cumulative_runnable_avg(struct rq *rq,
 u64 walt_ktime_clock(void)
 {
 	if (unlikely(walt_ktime_suspended))
->>>>>>> ack/deprecated/android-4.14-stable
 		return ktime_to_ns(ktime_last);
 	return ktime_get_ns();
 }

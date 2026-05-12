@@ -61,6 +61,7 @@ struct fscrypt_context_v2 {
  */
 union fscrypt_context {
 	u8 version;
+	u8 contents_encryption_mode;
 	struct fscrypt_context_v1 v1;
 	struct fscrypt_context_v2 v2;
 };
@@ -103,7 +104,7 @@ static inline const u8 *fscrypt_context_nonce(const union fscrypt_context *ctx)
 }
 
 #undef fscrypt_policy
-union fscrypt_policy {
+union fscrypt_policy_u {
 	u8 version;
 	struct fscrypt_policy_v1 v1;
 	struct fscrypt_policy_v2 v2;
@@ -113,7 +114,7 @@ union fscrypt_policy {
  * Return the size expected for the given fscrypt_policy based on its version
  * number, or 0 if the policy version is unrecognized.
  */
-static inline int fscrypt_policy_size(const union fscrypt_policy *policy)
+static inline int fscrypt_policy_size(const union fscrypt_policy_u *policy)
 {
 	switch (policy->version) {
 	case FSCRYPT_POLICY_V1:
@@ -126,7 +127,7 @@ static inline int fscrypt_policy_size(const union fscrypt_policy *policy)
 
 /* Return the contents encryption mode of a valid encryption policy */
 static inline u8
-fscrypt_policy_contents_mode(const union fscrypt_policy *policy)
+fscrypt_policy_contents_mode(const union fscrypt_policy_u *policy)
 {
 	switch (policy->version) {
 	case FSCRYPT_POLICY_V1:
@@ -139,7 +140,7 @@ fscrypt_policy_contents_mode(const union fscrypt_policy *policy)
 
 /* Return the filenames encryption mode of a valid encryption policy */
 static inline u8
-fscrypt_policy_fnames_mode(const union fscrypt_policy *policy)
+fscrypt_policy_fnames_mode(const union fscrypt_policy_u *policy)
 {
 	switch (policy->version) {
 	case FSCRYPT_POLICY_V1:
@@ -152,7 +153,7 @@ fscrypt_policy_fnames_mode(const union fscrypt_policy *policy)
 
 /* Return the flags (FSCRYPT_POLICY_FLAG*) of a valid encryption policy */
 static inline u8
-fscrypt_policy_flags(const union fscrypt_policy *policy)
+fscrypt_policy_flags(const union fscrypt_policy_u *policy)
 {
 	switch (policy->version) {
 	case FSCRYPT_POLICY_V1:
@@ -246,7 +247,7 @@ struct fscrypt_info {
 	bool ci_dirhash_key_initialized;
 
 	/* The encryption policy used by this inode */
-	union fscrypt_policy ci_policy;
+	union fscrypt_policy_u ci_policy;
 
 	/* This inode's nonce, copied from the fscrypt_context */
 	u8 ci_nonce[FS_KEY_DERIVATION_NONCE_SIZE];
@@ -264,29 +265,9 @@ typedef enum {
 #define FS_CTX_REQUIRES_FREE_ENCRYPT_FL		0x00000001
 #define FS_CTX_HAS_BOUNCE_BUFFER_FL		0x00000002
 
-static inline bool fscrypt_valid_enc_modes(u32 contents_mode,
-					   u32 filenames_mode)
-{
-	if (contents_mode == FS_ENCRYPTION_MODE_AES_128_CBC &&
-	    filenames_mode == FS_ENCRYPTION_MODE_AES_128_CTS)
-		return true;
 
-	if (contents_mode == FS_ENCRYPTION_MODE_AES_256_XTS &&
-	    filenames_mode == FS_ENCRYPTION_MODE_AES_256_CTS)
-		return true;
 
-	if (contents_mode == FS_ENCRYPTION_MODE_PRIVATE &&
-	    filenames_mode == FS_ENCRYPTION_MODE_AES_256_CTS)
-		return true;
-
-	if (contents_mode == FS_ENCRYPTION_MODE_ADIANTUM &&
-	    filenames_mode == FS_ENCRYPTION_MODE_ADIANTUM)
-		return true;
-
-	return false;
-}
-
-static inline bool is_private_data_mode(const struct fscrypt_context *ctx)
+static inline bool is_private_data_mode(const union fscrypt_context *ctx)
 {
 	return ctx->contents_encryption_mode == FS_ENCRYPTION_MODE_PRIVATE;
 }
@@ -647,11 +628,11 @@ int fscrypt_setup_v1_file_key_via_subscribed_keyrings(struct fscrypt_info *ci);
 
 /* policy.c */
 
-bool fscrypt_policies_equal(const union fscrypt_policy *policy1,
-			    const union fscrypt_policy *policy2);
-bool fscrypt_supported_policy(const union fscrypt_policy *policy_u,
+bool fscrypt_policies_equal(const union fscrypt_policy_u *policy1,
+			    const union fscrypt_policy_u *policy2);
+bool fscrypt_supported_policy(const union fscrypt_policy_u *policy_u,
 			      const struct inode *inode);
-int fscrypt_policy_from_context(union fscrypt_policy *policy_u,
+int fscrypt_policy_from_context(union fscrypt_policy_u *policy_u,
 				const union fscrypt_context *ctx_u,
 				int ctx_size);
 

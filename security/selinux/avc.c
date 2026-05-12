@@ -726,22 +726,7 @@ found:
 		spin_unlock_irqrestore(lock, flag);
 	}
 
-	hvalue = avc_hash(ssid, tsid, tclass);
-	head = &avc_cache.slots[hvalue];
-	lock = &avc_cache.slots_lock[hvalue];
-	spin_lock_irqsave(lock, flag);
-	hlist_for_each_entry(pos, head, list) {
-		if (pos->ae.ssid == ssid &&
-			pos->ae.tsid == tsid &&
-			pos->ae.tclass == tclass) {
-			avc_node_replace(node, pos);
-			goto found;
-		}
-	}
-
-	hlist_add_head_rcu(&node->list, head);
-found:
-	spin_unlock_irqrestore(lock, flag);
+out:
 	return node;
 }
 

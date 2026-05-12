@@ -2247,6 +2247,10 @@ static inline int ext4_dir_htree_level(struct super_block *sb)
 	return ext4_has_feature_largedir(sb) ?
 		EXT4_HTREE_LEVEL : EXT4_HTREE_LEVEL_COMPAT;
 }
+static inline bool ext4_encrypted_inode(struct inode *inode)
+{
+	return ext4_test_inode_flag(inode, EXT4_INODE_ENCRYPT);
+}
 
 /*
  * Timeout and state flag for lazy initialization inode thread.

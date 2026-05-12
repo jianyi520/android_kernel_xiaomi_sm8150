@@ -904,6 +904,7 @@ static int __iommu_get_sgtable(struct device *dev, struct sg_table *sgt,
 		 * are always remapped, hence in the vmalloc space.
 		 */
 		page = vmalloc_to_page(cpu_addr);
+	}
 
 	if (page)
 		return __swiotlb_get_sgtable_page(sgt, page, size);
@@ -2230,6 +2231,6 @@ void arm_iommu_detach_device(struct device *dev)
 
 	pr_debug("Detached IOMMU controller from %s device.\n", dev_name(dev));
 }
-EXPORT_SYMBOL(arm_iommu_detach_device);
+
 
 #endif

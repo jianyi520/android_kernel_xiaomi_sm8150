@@ -886,10 +886,9 @@ void __noreturn do_exit(long code)
 		 * OWNER_DIED bit is set by now or we push the blocked
 		 * task into the wait for ever nirwana as well.
 		 */
-		tsk->flags |= PF_EXITPIDONE;
-		set_current_state(TASK_UNINTERRUPTIBLE);
-		schedule();
-	}
+			set_current_state(TASK_UNINTERRUPTIBLE);
+			schedule();
+		}
 
 	exit_signals(tsk);  /* sets PF_EXITING */
 	sched_exit(tsk);

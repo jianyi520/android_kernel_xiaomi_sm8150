@@ -23,8 +23,8 @@
  *
  * Return: %true if equal, else %false
  */
-bool fscrypt_policies_equal(const union fscrypt_policy *policy1,
-			    const union fscrypt_policy *policy2)
+bool fscrypt_policies_equal(const union fscrypt_policy_u *policy1,
+			    const union fscrypt_policy_u *policy2)
 {
 	if (policy1->version != policy2->version)
 		return false;
@@ -204,7 +204,7 @@ static bool fscrypt_supported_v2_policy(const struct fscrypt_policy_v2 *policy,
  *
  * Return: %true if supported, else %false
  */
-bool fscrypt_supported_policy(const union fscrypt_policy *policy_u,
+bool fscrypt_supported_policy(const union fscrypt_policy_u *policy_u,
 			      const struct inode *inode)
 {
 	switch (policy_u->version) {
@@ -228,7 +228,7 @@ bool fscrypt_supported_policy(const union fscrypt_policy *policy_u,
  * Return: the size of the new context in bytes.
  */
 static int fscrypt_new_context_from_policy(union fscrypt_context *ctx_u,
-					   const union fscrypt_policy *policy_u)
+					   const union fscrypt_policy_u *policy_u)
 {
 	memset(ctx_u, 0, sizeof(*ctx_u));
 
@@ -284,7 +284,7 @@ static int fscrypt_new_context_from_policy(union fscrypt_context *ctx_u,
  * This does *not* validate the settings within the policy itself, e.g. the
  * modes, flags, and reserved bits.  Use fscrypt_supported_policy() for that.
  */
-int fscrypt_policy_from_context(union fscrypt_policy *policy_u,
+int fscrypt_policy_from_context(union fscrypt_policy_u *policy_u,
 				const union fscrypt_context *ctx_u,
 				int ctx_size)
 {
@@ -332,7 +332,8 @@ int fscrypt_policy_from_context(union fscrypt_policy *policy_u,
 }
 
 /* Retrieve an inode's encryption policy */
-static int fscrypt_get_policy(struct inode *inode, union fscrypt_policy *policy)
+static int fscrypt_get_policy(struct inode *inode,
+			      union fscrypt_policy_u *policy)
 {
 	const struct fscrypt_info *ci;
 	union fscrypt_context ctx;
@@ -356,7 +357,7 @@ static int fscrypt_get_policy(struct inode *inode, union fscrypt_policy *policy)
 }
 
 static int set_encryption_policy(struct inode *inode,
-				 const union fscrypt_policy *policy)
+				 const union fscrypt_policy_u *policy)
 {
 	union fscrypt_context ctx;
 	int ctxsize;
@@ -402,8 +403,8 @@ static int set_encryption_policy(struct inode *inode,
 
 int fscrypt_ioctl_set_policy(struct file *filp, const void __user *arg)
 {
-	union fscrypt_policy policy;
-	union fscrypt_policy existing_policy;
+	union fscrypt_policy_u policy;
+	union fscrypt_policy_u existing_policy;
 	struct inode *inode = file_inode(filp);
 	u8 version;
 	int size;
@@ -468,7 +469,7 @@ EXPORT_SYMBOL(fscrypt_ioctl_set_policy);
 /* Original ioctl version; can only get the original policy version */
 int fscrypt_ioctl_get_policy(struct file *filp, void __user *arg)
 {
-	union fscrypt_policy policy;
+	union fscrypt_policy_u policy;
 	int err;
 
 	err = fscrypt_get_policy(file_inode(filp), &policy);
@@ -488,7 +489,8 @@ EXPORT_SYMBOL(fscrypt_ioctl_get_policy);
 int fscrypt_ioctl_get_policy_ex(struct file *filp, void __user *uarg)
 {
 	struct fscrypt_get_policy_ex_arg arg;
-	union fscrypt_policy *policy = (union fscrypt_policy *)&arg.policy;
+	union fscrypt_policy_u *policy =
+		(union fscrypt_policy_u *)&arg.policy;
 	size_t policy_size;
 	int err;
 
@@ -556,7 +558,7 @@ EXPORT_SYMBOL_GPL(fscrypt_ioctl_get_nonce);
  */
 int fscrypt_has_permitted_context(struct inode *parent, struct inode *child)
 {
-	union fscrypt_policy parent_policy, child_policy;
+	union fscrypt_policy_u parent_policy, child_policy;
 	int err;
 
 	/* No restrictions on file types which are never encrypted */

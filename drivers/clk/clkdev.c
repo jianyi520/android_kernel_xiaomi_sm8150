@@ -15,14 +15,18 @@
 #include <linux/list.h>
 #include <linux/errno.h>
 #include <linux/err.h>
+#include <linux/slab.h>
 #include <linux/string.h>
 #include <linux/mutex.h>
 #include <linux/clk.h>
 #include <linux/clkdev.h>
+#include <asm/clkdev.h>
 #include <linux/clk-provider.h>
 #include <linux/of.h>
 
 #include "clk.h"
+
+
 
 static LIST_HEAD(clocks);
 static DEFINE_MUTEX(clocks_mutex);

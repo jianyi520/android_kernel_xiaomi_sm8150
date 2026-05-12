@@ -583,6 +583,8 @@ int snd_usb_mixer_vol_tlv(struct snd_kcontrol *kcontrol, int op_flag,
  */
 
 static int parse_audio_unit(struct mixer_build *state, int unitid);
+static int check_input_term(struct mixer_build *state, int id,
+			    struct usb_audio_term *term);
 
 
 /*

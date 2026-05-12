@@ -26,7 +26,7 @@
 #include <uapi/linux/sched/types.h>
 
 #include "qrtr.h"
-
+#define QRTR_PROTO_VER 1
 #define QRTR_LOG_PAGE_CNT 4
 #define QRTR_INFO(ctx, x, ...)				\
 	ipc_log_string(ctx, x, ##__VA_ARGS__)
@@ -37,6 +37,18 @@
 /* auto-bind range */
 #define QRTR_MIN_EPH_SOCKET 0x4000
 #define QRTR_MAX_EPH_SOCKET 0x7fff
+struct qrtr_hdr {
+	__le32 version;
+	__le32 type;
+	__le32 src_node_id;
+	__le32 src_port_id;
+	__le32 confirm_rx;
+	__le32 size;
+	__le32 dst_node_id;
+	__le32 dst_port_id;
+} __packed;
+#define QRTR_HDR_SIZE sizeof(struct qrtr_hdr)
+
 
 #define QRTR_PORT_CTRL_LEGACY 0xffff
 
@@ -160,6 +172,7 @@ struct qrtr_node {
 	struct qrtr_endpoint *ep;
 	struct kref ref;
 	unsigned int nid;
+	struct work_struct work;
 	unsigned int net_id;
 	atomic_t hello_sent;
 	atomic_t hello_rcvd;
@@ -649,7 +662,7 @@ static void qrtr_node_assign(struct qrtr_node *node, unsigned int nid)
 	 * cause APPS suspend problems and power drain issue.
 	 */
 	if (!node->ws && nid == 0)
-		node->ws = wakeup_source_register(name);
+		node->ws = wakeup_source_register(NULL, name);
 }
 
 /**
@@ -705,18 +718,21 @@ EXPORT_SYMBOL(qrtr_peek_pkt_size);
 int qrtr_endpoint_post(struct qrtr_endpoint *ep, const void *data, size_t len)
 {
 	struct qrtr_node *node = ep->node;
+	const struct qrtr_hdr *phdr = data;
 	const struct qrtr_hdr_v1 *v1;
 	const struct qrtr_hdr_v2 *v2;
 	struct sk_buff *skb;
 	struct qrtr_cb *cb;
+	unsigned int psize;
 	unsigned int size;
-	int errcode;
+	unsigned int type;
 	unsigned int ver;
+	unsigned int dst;
+	int errcode;
 	size_t hdrlen;
 
 	if (len & 3)
 		return -EINVAL;
-
 	ver = le32_to_cpu(phdr->version);
 	size = le32_to_cpu(phdr->size);
 	type = le32_to_cpu(phdr->type);
@@ -1484,7 +1500,7 @@ static int qrtr_bcast_enqueue(struct qrtr_node *node, struct sk_buff *skb,
 	}
 	up_read(&qrtr_node_lock);
 
-	qrtr_local_enqueue(NULL, skb);
+	qrtr_local_enqueue(node, skb, type, from, to, flags);
 
 	return 0;
 }

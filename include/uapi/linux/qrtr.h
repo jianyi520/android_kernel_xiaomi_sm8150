@@ -5,8 +5,8 @@
 #include <linux/socket.h>
 #include <linux/types.h>
 
-#define QRTR_NODE_BCAST	0xffffffffu
-#define QRTR_PORT_CTRL	0xfffffffeu
+#define QRTR_NODE_BCAST ((unsigned int)-1)
+#define QRTR_PORT_CTRL ((unsigned int)-2)
 
 struct sockaddr_qrtr {
 	__kernel_sa_family_t sq_family;

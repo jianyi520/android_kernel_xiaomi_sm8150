@@ -35,10 +35,12 @@
 #include <linux/reservation.h>
 #include <linux/mm.h>
 #include <linux/mount.h>
-
+#include <linux/hashtable.h>
 #include <uapi/linux/dma-buf.h>
 #include <uapi/linux/magic.h>
-
+#include <linux/sched/signal.h>
+#include <linux/fdtable.h>
+#include <linux/list_sort.h>
 static atomic_long_t name_counter;
 
 static inline int is_dma_buf_file(struct file *);
@@ -1443,7 +1445,7 @@ static int get_dma_info(const void *data, struct file *file, unsigned int n)
 		return 0;
 
 	hash_for_each_possible(dma_proc->dma_bufs, dma_info,
-			       head, (unsigned long)file->private_data)
+			       head, (unsigned long)file->private_data);
 		if (file->private_data == dma_info->dmabuf)
 			return 0;
 
