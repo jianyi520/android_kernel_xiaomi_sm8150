@@ -221,7 +221,8 @@ kallsyms()
 	fi
 
 	if [ -n "${CONFIG_KALLSYMS_BASE_RELATIVE}" ]; then
-		kallsymopt="${kallsymopt} --base-relative"
+		:
+		# kallsymopt="${kallsymopt} --base-relative"
 	fi
 
 	local aflags="${KBUILD_AFLAGS} ${KBUILD_AFLAGS_KERNEL}               \

@@ -618,6 +618,7 @@ static ssize_t acc_read(struct file *fp, char __user *buf,
 	ssize_t data_length;
 	unsigned xfer;
 	int ret = 0;
+	int len;
 
 	pr_debug("acc_read(%zu)\n", count);
 
@@ -1333,8 +1334,8 @@ static int acc_setup(void)
 	if (ret)
 		goto err_zap_ptr;
 
-	/* _acc_dev must be set before calling usb_gadget_register_driver */
-	_acc_dev = dev;
+	/* acc_dev must be set before calling usb_gadget_register_driver */
+	ref->acc_dev = dev;
 
 	kref_init(&ref->kref);
 	return 0;

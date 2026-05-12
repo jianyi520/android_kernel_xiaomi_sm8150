@@ -2231,6 +2231,7 @@ void arm_iommu_detach_device(struct device *dev)
 
 	pr_debug("Detached IOMMU controller from %s device.\n", dev_name(dev));
 }
+EXPORT_SYMBOL(arm_iommu_detach_device);
 
 
 #endif

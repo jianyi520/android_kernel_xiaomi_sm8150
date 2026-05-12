@@ -32,68 +32,56 @@ static inline int fscrypt_is_ice_capable(const struct super_block *sb)
 	return blk_queue_inlinecrypt(bdev_get_queue(sb->s_bdev));
 }
 
+#if IS_ENABLED(CONFIG_FS_ENCRYPTION_INLINE_CRYPT)
 int fscrypt_is_aes_xts_cipher(const struct inode *inode);
-
 char *fscrypt_get_ice_encryption_key(const struct inode *inode);
 char *fscrypt_get_ice_encryption_salt(const struct inode *inode);
-
 bool fscrypt_is_ice_encryption_info_equal(const struct inode *inode1,
 					const struct inode *inode2);
-
 size_t fscrypt_get_ice_encryption_key_size(const struct inode *inode);
-
 size_t fscrypt_get_ice_encryption_salt_size(const struct inode *inode);
+#else
+static inline int fscrypt_is_aes_xts_cipher(const struct inode *inode)
+{ return 0; }
+static inline char *fscrypt_get_ice_encryption_key(const struct inode *inode)
+{ return NULL; }
+static inline char *fscrypt_get_ice_encryption_salt(const struct inode *inode)
+{ return NULL; }
+static inline bool fscrypt_is_ice_encryption_info_equal(
+				const struct inode *inode1,
+				const struct inode *inode2)
+{ return false; }
+static inline size_t fscrypt_get_ice_encryption_key_size(
+				const struct inode *inode)
+{ return 0; }
+static inline size_t fscrypt_get_ice_encryption_salt_size(
+				const struct inode *inode)
+{ return 0; }
+static inline int fscrypt_is_xts_cipher(const struct inode *inode)
+{ return 0; }
+#endif
 
 #else
 static inline bool fscrypt_should_be_processed_by_ice(const struct inode *inode)
-{
-	return 0;
-}
-
+{ return 0; }
 static inline int fscrypt_is_ice_capable(const struct super_block *sb)
-{
-	return 0;
-}
-
-static inline char *fscrypt_get_ice_encryption_key(const struct inode *inode)
-{
-	return NULL;
-}
-
-static inline char *fscrypt_get_ice_encryption_salt(const struct inode *inode)
-{
-	return NULL;
-}
-
-static inline size_t fscrypt_get_ice_encryption_key_size(
-					const struct inode *inode)
-{
-	return 0;
-}
-
-static inline size_t fscrypt_get_ice_encryption_salt_size(
-					const struct inode *inode)
-{
-	return 0;
-}
-
-static inline int fscrypt_is_xts_cipher(const struct inode *inode)
-{
-	return 0;
-}
-
-static inline bool fscrypt_is_ice_encryption_info_equal(
-					const struct inode *inode1,
-					const struct inode *inode2)
-{
-	return 0;
-}
-
+{ return 0; }
 static inline int fscrypt_is_aes_xts_cipher(const struct inode *inode)
-{
-	return 0;
-}
-
+{ return 0; }
+static inline char *fscrypt_get_ice_encryption_key(const struct inode *inode)
+{ return NULL; }
+static inline char *fscrypt_get_ice_encryption_salt(const struct inode *inode)
+{ return NULL; }
+static inline bool fscrypt_is_ice_encryption_info_equal(
+				const struct inode *inode1,
+				const struct inode *inode2)
+{ return false; }
+static inline size_t fscrypt_get_ice_encryption_key_size(
+				const struct inode *inode)
+{ return 0; }
+static inline size_t fscrypt_get_ice_encryption_salt_size(
+				const struct inode *inode)
+{ return 0; }
 #endif
 
 #endif	/* _FSCRYPT_ICE_H */

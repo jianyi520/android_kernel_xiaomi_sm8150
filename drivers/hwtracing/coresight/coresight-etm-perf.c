@@ -153,7 +153,6 @@ static void free_event_data(struct work_struct *work)
 	int cpu;
 	cpumask_t *mask;
 	struct etm_event_data *event_data;
-	struct coresight_device *sink;
 	struct coresight_device *source;
 
 	event_data = container_of(work, struct etm_event_data, work);
@@ -163,14 +162,13 @@ static void free_event_data(struct work_struct *work)
 	free_sink_buffer(event_data);
 
 	for_each_cpu(cpu, mask) {
-		source = coresight_get_source(event_data->path[cpu]);
-		if (!(IS_ERR_OR_NULL(event_data->path[cpu])))
-			coresight_release_path(source, event_data->path[cpu]);
 		struct list_head **ppath;
 
 		ppath = etm_event_cpu_path_ptr(event_data, cpu);
-		if (!(IS_ERR_OR_NULL(*ppath)))
-			coresight_release_path(*ppath);
+		if (!(IS_ERR_OR_NULL(*ppath))) {
+			source = coresight_get_source(*ppath);
+			coresight_release_path(source, *ppath);
+		}
 		*ppath = NULL;
 	}
 

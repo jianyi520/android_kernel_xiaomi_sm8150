@@ -1201,10 +1201,10 @@ static void sdhci_msm_set_mmc_drv_type(struct sdhci_host *host, u32 opcode,
 
 int sdhci_msm_execute_tuning(struct sdhci_host *host, u32 opcode)
 {
-	struct sdhci_host *host = mmc_priv(mmc);
 	int tuning_seq_cnt = 10;
 	u8 phase, tuned_phases[16], tuned_phase_cnt = 0;
 	int rc;
+	unsigned long flags;
 	struct mmc_host *mmc = host->mmc;
 	struct mmc_ios	ios = host->mmc->ios;
 	struct sdhci_pltfm_host *pltfm_host = sdhci_priv(host);
@@ -1214,6 +1214,9 @@ int sdhci_msm_execute_tuning(struct sdhci_host *host, u32 opcode)
 	struct mmc_card *card = host->mmc->card;
 	int sts_retry;
 	u8 last_good_phase = 0;
+	u32 tuning_block_pattern;
+	int size;
+	u8 *data_buf;
 
 	/*
 	 * Tuning is required for SDR104, HS200 and HS400 cards and

@@ -661,12 +661,6 @@ static void tmc_iommu_deinit(struct tmc_drvdata *drvdata)
 	drvdata->iommu_mapping = NULL;
 }
 
-static struct attribute *coresight_tmc_etf_attrs[] = {
-	&dev_attr_trigger_cntr.attr,
-	&dev_attr_buffer_size.attr,
-	NULL,
-};
-
 static ssize_t buffer_size_show(struct device *dev,
 				struct device_attribute *attr, char *buf)
 {
@@ -698,6 +692,12 @@ static ssize_t buffer_size_store(struct device *dev,
 }
 
 static DEVICE_ATTR_RW(buffer_size);
+
+static struct attribute *coresight_tmc_etf_attrs[] = {
+	&dev_attr_trigger_cntr.attr,
+	&dev_attr_buffer_size.attr,
+	NULL,
+};
 
 static struct attribute *coresight_tmc_attrs[] = {
 	&dev_attr_trigger_cntr.attr,
@@ -964,6 +964,9 @@ static int tmc_probe(struct amba_device *adev, const struct amba_id *id)
 		pm_runtime_put(&adev->dev);
 out:
 	return ret;
+out_iommu_deinit:
+	tmc_iommu_deinit(drvdata);
+	goto out;
 }
 
 static const struct amba_id tmc_ids[] = {

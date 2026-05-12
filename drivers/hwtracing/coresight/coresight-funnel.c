@@ -233,13 +233,12 @@ static int funnel_get_resource_byname(struct device_node *np,
 	return of_address_to_resource(np, index, res);
 }
 
-static int funnel_probe(struct amba_device *adev, const struct amba_id *id)
+static int funnel_probe(struct device *dev, struct resource *res)
 {
 	int ret;
 	void __iomem *base;
 	struct coresight_platform_data *pdata = NULL;
 	struct funnel_drvdata *drvdata;
-	struct resource *res;
 	struct resource res_real;
 	struct coresight_desc desc = { 0 };
 	struct device_node *np = dev->of_node;
@@ -291,15 +290,13 @@ static int funnel_probe(struct amba_device *adev, const struct amba_id *id)
 		res = &res_real;
 		base = devm_ioremap(dev, res->start, resource_size(res));
 	} else {
-		/* Validity of resource is already checked by the AMBA core */
-		res = &adev->res;
 		base = devm_ioremap_resource(dev, res);
 	}
 	if (IS_ERR(base))
 		return PTR_ERR(base);
 
 	drvdata->base = base;
-	pm_runtime_put(&adev->dev);
+	pm_runtime_put(dev);
 
 	desc.type = CORESIGHT_DEV_TYPE_LINK;
 	desc.subtype.link_subtype = CORESIGHT_DEV_SUBTYPE_LINK_MERG;

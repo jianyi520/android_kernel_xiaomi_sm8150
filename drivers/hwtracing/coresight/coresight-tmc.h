@@ -23,6 +23,13 @@
 #include <linux/miscdevice.h>
 #include <linux/mutex.h>
 #include <linux/refcount.h>
+#include <linux/usb_bam.h>
+#include <linux/msm-sps.h>
+#include <linux/usb/usb_qdss.h>
+#include <linux/coresight-cti.h>
+#include <linux/ipa_qdss.h>
+
+#include "coresight-byte-cntr.h"
 
 #define TMC_RSZ			0x004
 #define TMC_STS			0x00c
@@ -204,6 +211,8 @@ struct tmc_etr_bam_data {
 	struct sps_mem_buffer	desc_fifo;
 	struct sps_mem_buffer	data_fifo;
 	bool			enable;
+};
+
 enum etr_mode {
 	ETR_MODE_FLAT,		/* Uses contiguous flat buffer */
 	ETR_MODE_ETR_SG,	/* Uses in-built TMC ETR SG mechanism */
@@ -269,10 +278,8 @@ struct tmc_drvdata {
 	pid_t			pid;
 	bool			reading;
 	bool			enable;
-	char			*buf;
 	dma_addr_t		paddr;
 	void			*vaddr;
-	u32			size;
 	union {
 		char		*buf;		/* TMC ETB */
 		struct etr_buf	*etr_buf;	/* TMC ETR */

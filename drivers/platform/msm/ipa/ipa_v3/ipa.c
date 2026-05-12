@@ -6185,10 +6185,7 @@ static ssize_t ipa3_write(struct file *file, const char __user *buf,
 
 	int i = 0;
 
-	if (sizeof(dbg_buff) < count + 1)
-		return -EFAULT;
-
-	missing = copy_from_user(dbg_buff, buf, count);
+	missing = copy_from_user(dbg_buff, buf, min(count, sizeof(dbg_buff) - 1));
 
 	if (missing) {
 		IPAERR("Unable to copy data from user\n");

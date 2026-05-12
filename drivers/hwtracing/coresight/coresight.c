@@ -306,7 +306,7 @@ static int coresight_enable_sink(struct coresight_device *csdev,
 	if (!csdev->enable) {
 		if (sink_ops(csdev)->enable) {
 			coresight_enable_reg_clk(csdev);
-			ret = sink_ops(csdev)->enable(csdev, mode);
+			ret = sink_ops(csdev)->enable(csdev, mode, data);
 			if (ret) {
 				coresight_disable_reg_clk(csdev);
 				return ret;
@@ -314,11 +314,6 @@ static int coresight_enable_sink(struct coresight_device *csdev,
 		}
 		csdev->enable = true;
 	}
-
-	ret = sink_ops(csdev)->enable(csdev, mode, data);
-	if (ret)
-		return ret;
-	csdev->enable = true;
 
 	return 0;
 }
@@ -343,7 +338,7 @@ static int coresight_enable_link(struct coresight_device *csdev,
 {
 	int ret = 0;
 	int link_subtype;
-	int inport, outport;
+	int refport, inport, outport;
 
 	if (!parent || !child)
 		return -EINVAL;
@@ -357,10 +352,12 @@ static int coresight_enable_link(struct coresight_device *csdev,
 	if (link_subtype == CORESIGHT_DEV_SUBTYPE_LINK_SPLIT && outport < 0)
 		return outport;
 
-	if (link_ops(csdev)->enable)
-		ret = link_ops(csdev)->enable(csdev, inport, outport);
-	if (!ret)
-		csdev->enable = true;
+	if (link_subtype == CORESIGHT_DEV_SUBTYPE_LINK_MERG)
+		refport = inport;
+	else if (link_subtype == CORESIGHT_DEV_SUBTYPE_LINK_SPLIT)
+		refport = outport;
+	else
+		refport = 0;
 
 	if (atomic_inc_return(&csdev->refcnt[refport]) == 1) {
 		if (link_ops(csdev)->enable) {
@@ -504,7 +501,7 @@ static void coresight_disable_path_from(struct list_head *path,
 		case CORESIGHT_DEV_TYPE_LINK:
 			parent = list_prev_entry(nd, link)->csdev;
 			child = list_next_entry(nd, link)->csdev;
-			coresight_disable_link(csdev, parent, child);
+			coresight_disable_link(csdev, parent, child, path);
 			break;
 		default:
 			break;

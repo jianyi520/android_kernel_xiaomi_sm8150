@@ -294,64 +294,7 @@ of_get_coresight_platform_data(struct device *dev,
 			break;
 		default:
 			return ERR_PTR(ret);
-
-		/* Iterate through each port to discover topology */
-		do {
-			/* Get a handle on a port */
-			ep = of_graph_get_next_endpoint(node, ep);
-			if (!ep)
-				break;
-
-			/*
-			 * No need to deal with input ports, processing for as
-			 * processing for output ports will deal with them.
-			 */
-			if (of_find_property(ep, "slave-mode", NULL))
-				continue;
-
-			/* Get a handle on the local endpoint */
-			ret = of_graph_parse_endpoint(ep, &endpoint);
-
-			if (ret)
-				continue;
-
-			/* The local out port number */
-			pdata->outports[i] = endpoint.port;
-
-			/*
-			 * Get a handle on the remote port and parent
-			 * attached to it.
-			 */
-			rparent = of_graph_get_remote_port_parent(ep);
-			rport = of_graph_get_remote_port(ep);
-
-			if (!rparent || !rport)
-				continue;
-
-			if (of_graph_parse_endpoint(rport, &rendpoint))
-				continue;
-
-			rdev = of_coresight_get_endpoint_device(rparent);
-			if (!rdev)
-				return ERR_PTR(-EPROBE_DEFER);
-
-			ret = of_property_read_string(rparent, "coresight-name",
-						&pdata->child_names[i]);
-			if (ret)
-				pdata->child_names[i] = dev_name(rdev);
-			pdata->child_ports[i] = rendpoint.id;
-
-			pdata->source_names[i] = NULL;
-			sn = of_parse_phandle(ep, "source", 0);
-			if (sn) {
-				ret = of_property_read_string(sn,
-						"coresight-name",
-						&pdata->source_names[i]);
-				of_node_put(sn);
-			}
-
-			i++;
-		} while (ep);
+		}
 	}
 
 	pdata->cpu = of_coresight_get_cpu(node);
